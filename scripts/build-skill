@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+// Builds every copy of the instructions from SAFETY-NET.md, the one source.
+//   scripts/build-skill          write the generated files
+//   scripts/build-skill --check  fail if any generated file is out of date
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const checklist = readFileSync(join(root, "SAFETY-NET.md"), "utf8").trimEnd() + "\n";
+const notice =
+  "<!-- Generated from SAFETY-NET.md by scripts/build-skill. Don't edit this file: edit SAFETY-NET.md and run the script. -->";
+
+const skillFrontmatter = [
+  "---",
+  "name: run",
+  "description: Safety Net. Writes a test plan for this app (what to test, why and how often), and before a change says how risky it is, which tests to run and how to undo it. Use when the person asks to run Safety Net, wants a test plan, or asks what to test before a change. Reads the project and changes nothing.",
+  "allowed-tools: Read, Grep, Glob",
+  "disallowed-tools: Edit, NotebookEdit, Bash, WebFetch, WebSearch",
+  "---",
+].join("\n");
+
+const startLines = {
+  "lovable.md":
+    "Safety Net must run in Lovable's Chat mode. If you can edit files right now, stop and ask the person to switch to Chat mode before you read anything. Don't change any file.",
+  "bolt.md": "Safety Net must run in Bolt's Plan mode (called Discussion mode in older versions). If you can edit files right now, stop and ask the person to switch before you read anything. Don't change any file.",
+  "cursor.md": "Safety Net must run in Cursor's Ask mode. If you can edit files right now, stop and ask the person to start a new chat in Ask mode before you read anything. Don't change any file.",
+  "other.md": "This must run in a mode that only reads or discusses, such as Plan, Ask or Discuss. If you can edit files right now, stop and ask the person to switch to that mode before you read anything. Don't change any file.",
+  "claude-chat.md":
+    "The project is in the zip file or GitHub repository I added. If you can't read its files, say so and ask me to upload it as a zip instead. Mark the plan \"Partial plan\" if parts of the app are missing from the zip.",
+};
+
+const outputs = {
+  "plugins/safety-net/skills/run/SKILL.md": `${skillFrontmatter}\n\n${notice}\n\n${checklist}`,
+};
+for (const [file, line] of Object.entries(startLines)) {
+  outputs[`start/${file}`] =
+    `${line} Run Safety Net below on this project.\n\n${checklist}`;
+}
+
+// The plugin folder gets its own README for the Claude directory listing,
+// copied from README.md with relative links pointed at GitHub.
+outputs["plugins/safety-net/README.md"] = readFileSync(join(root, "README.md"), "utf8").replace(
+  /\]\((?!https?:|#|mailto:)([^)]+)\)/g,
+  "](https://github.com/discovery-to-delivery-katmoo/safety-net/blob/main/$1)",
+);
+
+const check = process.argv.includes("--check");
+const stale = [];
+for (const [rel, content] of Object.entries(outputs)) {
+  const path = join(root, rel);
+  const current = existsSync(path) ? readFileSync(path, "utf8") : null;
+  if (current === content) continue;
+  if (check) {
+    stale.push(rel);
+  } else {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+    console.log(`wrote ${rel}`);
+  }
+}
+if (check) {
+  if (stale.length) {
+    console.error(`Out of date: ${stale.join(", ")}. Run scripts/build-skill.`);
+    process.exit(1);
+  }
+  console.log("All generated files match SAFETY-NET.md.");
+}

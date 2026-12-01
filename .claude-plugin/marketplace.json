@@ -1,0 +1,16 @@
+{
+  "name": "safety-net",
+  "owner": {
+    "name": "Kat Moore"
+  },
+  "metadata": {
+    "description": "Safety Net: a free tool that writes a test plan for your app and tells you what to test before each change."
+  },
+  "plugins": [
+    {
+      "name": "safety-net",
+      "source": "./plugins/safety-net",
+      "description": "Change your app without quietly breaking it. A test plan for your app, and before each change: how risky it is, which tests to run and how to undo it."
+    }
+  ]
+}
