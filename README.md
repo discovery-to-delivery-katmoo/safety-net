@@ -16,8 +16,6 @@ It doesn't change your app: it writes prompts that you paste into your builder. 
 
 ## How to use it
 
-**Checking a change?** Use the same steps as the first time, and add your change under the instructions.
-
 You don't need to install anything. You copy one page of instructions and paste it into one of the tools below.
 
 **What you paste, all in one message:**
