@@ -1,7 +1,7 @@
 {
   "name": "safety-net",
   "displayName": "Safety Net",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Change your app without quietly breaking it. Your AI assistant reads your project, writes a test plan (what to test, why and how often), and before each change tells you how risky it is, which tests to run and how to undo it.",
   "author": {
     "name": "Kat Moore"

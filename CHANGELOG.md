@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 (5 Dec 2026)
+
+- Money, signing in and deleting data stay risky even if that makes more than half the areas risky.
+
 ## 0.1.0 (30 Nov 2026)
 
 First version. Two jobs:
